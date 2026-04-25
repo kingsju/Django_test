@@ -1,0 +1,29 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Django: 启动开发服务器",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/manage.py",
+            "args": ["runserver"],
+            "django": true,
+            "env": {
+                "DJANGO_SETTINGS_MODULE": "config.settings"
+            },
+            "python": "${workspaceFolder}/.venv/bin/python"
+        },
+        {
+            "name": "Django: 指定端口启动",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/manage.py",
+            "args": ["runserver", "0.0.0.0:8000"],
+            "django": true,
+            "env": {
+                "DJANGO_SETTINGS_MODULE": "config.settings"
+            },
+            "python": "${workspaceFolder}/.venv/bin/python"
+        }
+    ]
+}
