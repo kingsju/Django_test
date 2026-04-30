@@ -22,11 +22,13 @@ https://docs.djangoproject.com/en/6.0/topics/http/urls/
       2. 添加路由: path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from django.urls import path
+from django.urls import path, include
 
 urlpatterns = [
     # 管理后台入口，访问 /admin/ 进入 Django Admin
     path('admin/', admin.site.urls),
+    # 包含 blog 应用的 URL 配置，访问 /blog/ 进入博客相关页面
+    path('blog/', include(('blog.urls', 'blog'), namespace='blog')),
     # 后续自定义路由加在下面，例如：
     # path('', 首页视图, name='home'),
     # path('polls/', include('polls.urls')),

@@ -1,4 +1,4 @@
-# 第2课：Model 层（上）—— 字段类型、关系、Meta、CRUD
+# 第 2 课：Model 层（上）—— 字段类型、关系、Meta、CRUD
 
 ---
 
@@ -25,13 +25,13 @@ class Question(models.Model):
 
 ### 2.1 字符串字段
 
-| 字段 | 对应 SQL | 说明 | 关键参数 |
-|------|---------|------|---------|
-| `CharField` | VARCHAR | 短字符串 | `max_length` **必填** |
-| `TextField` | TEXT | 长文本，无长度限制 | 无需 max_length |
-| `SlugField` | VARCHAR | URL 友好的短字符串 | `max_length`，常用于文章别名 |
-| `URLField` | VARCHAR(200) | URL，自动验证格式 | - |
-| `EmailField` | VARCHAR(254) | 邮箱，自动验证格式 | - |
+| 字段         | 对应 SQL     | 说明               | 关键参数                     |
+| ------------ | ------------ | ------------------ | ---------------------------- |
+| `CharField`  | VARCHAR      | 短字符串           | `max_length` **必填**        |
+| `TextField`  | TEXT         | 长文本，无长度限制 | 无需 max_length              |
+| `SlugField`  | VARCHAR      | URL 友好的短字符串 | `max_length`，常用于文章别名 |
+| `URLField`   | VARCHAR(200) | URL，自动验证格式  | -                            |
+| `EmailField` | VARCHAR(254) | 邮箱，自动验证格式 | -                            |
 
 ```python
 title = models.CharField(max_length=100)           # 标题，最多100字符
@@ -43,13 +43,13 @@ slug = models.SlugField(max_length=100, unique=True) # 文章别名，用于URL
 
 ### 2.2 数字字段
 
-| 字段 | 对应 SQL | 说明 | 关键参数 |
-|------|---------|------|---------|
-| `IntegerField` | INT | 整数 | - |
-| `BigIntegerField` | BIGINT | 大整数 | - |
-| `PositiveIntegerField` | 无符号 INT | 正整数（≥0） | - |
-| `FloatField` | DOUBLE | 浮点数 | - |
-| `DecimalField` | NUMERIC | **精确小数**，用于金额 | `max_digits`, `decimal_places` |
+| 字段                   | 对应 SQL   | 说明                   | 关键参数                       |
+| ---------------------- | ---------- | ---------------------- | ------------------------------ |
+| `IntegerField`         | INT        | 整数                   | -                              |
+| `BigIntegerField`      | BIGINT     | 大整数                 | -                              |
+| `PositiveIntegerField` | 无符号 INT | 正整数（≥0）           | -                              |
+| `FloatField`           | DOUBLE     | 浮点数                 | -                              |
+| `DecimalField`         | NUMERIC    | **精确小数**，用于金额 | `max_digits`, `decimal_places` |
 
 ```python
 price = models.DecimalField(max_digits=8, decimal_places=2)  # 价格，最多8位，2位小数
@@ -58,6 +58,7 @@ views = models.PositiveIntegerField(default=0)                # 浏览量，默�
 ```
 
 **金额/汇率等场景必须用 `DecimalField`**，因为浮点数有精度问题：
+
 ```python
 # 错误：0.1 + 0.2 != 0.3（浮点数精度）
 price = models.FloatField()
@@ -68,12 +69,12 @@ price = models.DecimalField(max_digits=8, decimal_places=2)
 
 ### 2.3 时间字段
 
-| 字段 | 对应 SQL | 说明 | 关键参数 |
-|------|---------|------|---------|
-| `DateField` | DATE | 仅日期 | `auto_now_add`/`auto_now` |
-| `TimeField` | TIME | 仅时间 | - |
-| `DateTimeField` | DATETIME | 日期+时间 | 同上 |
-| `DurationField` | INTERVAL | 时间间隔 | - |
+| 字段            | 对应 SQL | 说明      | 关键参数                  |
+| --------------- | -------- | --------- | ------------------------- |
+| `DateField`     | DATE     | 仅日期    | `auto_now_add`/`auto_now` |
+| `TimeField`     | TIME     | 仅时间    | -                         |
+| `DateTimeField` | DATETIME | 日期+时间 | 同上                      |
+| `DurationField` | INTERVAL | 时间间隔  | -                         |
 
 ```python
 birthday = models.DateField()           # 生日
@@ -82,6 +83,7 @@ updated_at = models.DateTimeField(auto_now=True)      # 每次保存时自动更
 ```
 
 **`auto_now_add` vs `auto_now`：**
+
 - `auto_now_add=True`：只在**创建时**自动设为当前时间，之后不变
 - `auto_now=True`：**每次保存**（create 或 update）都自动更新为当前时间
 
@@ -117,6 +119,7 @@ document = models.FileField(upload_to='documents/', blank=True)
 ```
 
 **注意：** 使用 ImageField 需要安装 Pillow：
+
 ```bash
 uv add Pillow
 ```
@@ -131,24 +134,24 @@ uv add Pillow
 
 几乎所有字段都支持这些参数：
 
-| 参数 | 说明 | 示例 |
-|------|------|------|
-| `verbose_name` | Admin/表单中的显示名 | `verbose_name='用户名'` |
-| `help_text` | 表单/Admin 中的帮助提示 | `help_text='填写文章标题'` |
-| `null` | 数据库层是否可以 NULL | `null=True` |
-| `blank` | 表单验证是否允许空值 | `blank=True` |
-| `default` | 默认值 | `default=0` |
-| `unique` | 是否唯一 | `unique=True` |
-| `db_index` | 是否在数据库层建立索引 | `db_index=True` |
+| 参数           | 说明                    | 示例                       |
+| -------------- | ----------------------- | -------------------------- |
+| `verbose_name` | Admin/表单中的显示名    | `verbose_name='用户名'`    |
+| `help_text`    | 表单/Admin 中的帮助提示 | `help_text='填写文章标题'` |
+| `null`         | 数据库层是否可以 NULL   | `null=True`                |
+| `blank`        | 表单验证是否允许空值    | `blank=True`               |
+| `default`      | 默认值                  | `default=0`                |
+| `unique`       | 是否唯一                | `unique=True`              |
+| `db_index`     | 是否在数据库层建立索引  | `db_index=True`            |
 
 **`null` vs `blank` 的区别：**
 
-| 组合 | 含义 |
-|------|------|
-| `null=False, blank=False`（默认） | 必填，不能为空 |
-| `null=True, blank=True` | 可选，数据库存 NULL |
-| `null=True, blank=False` | 可选，但数据库存空字符串（一般不用） |
-| `null=False, blank=True` | 可选，表单可空，数据库必须有值 |
+| 组合                              | 含义                                 |
+| --------------------------------- | ------------------------------------ |
+| `null=False, blank=False`（默认） | 必填，不能为空                       |
+| `null=True, blank=True`           | 可选，数据库存 NULL                  |
+| `null=True, blank=False`          | 可选，但数据库存空字符串（一般不用） |
+| `null=False, blank=True`          | 可选，表单可空，数据库必须有值       |
 
 **原则：** 字符串字段（CharField/TextField）通常用 `blank=True, null=False`，因为空字符串 `''` 比 NULL 更干净。数字/日期字段才用 `null=True`。
 
@@ -173,21 +176,23 @@ class Article(models.Model):
 ```
 
 **关键理解：**
+
 - `ForeignKey` 写在"多"的一侧（Article）
 - 第一个参数是关联的模型名（Author）
 - `on_delete` **必填**，指定父记录删除时的行为
 
 **`on_delete` 选项：**
 
-| 选项 | 行为 |
-|------|------|
-| `CASCADE` | 删父记录，子记录也删（级联删除） |
-| `PROTECT` | 保护，父记录有子记录则禁止删除 |
-| `SET_NULL` | 父记录删除，子记录该字段设为 NULL（需 null=True） |
-| `SET_DEFAULT` | 父记录删除，子记录该字段设为默认值 |
-| `DO_NOTHING` | 什么都不做（可能造成数据库完整性错误，不推荐） |
+| 选项          | 行为                                              |
+| ------------- | ------------------------------------------------- |
+| `CASCADE`     | 删父记录，子记录也删（级联删除）                  |
+| `PROTECT`     | 保护，父记录有子记录则禁止删除                    |
+| `SET_NULL`    | 父记录删除，子记录该字段设为 NULL（需 null=True） |
+| `SET_DEFAULT` | 父记录删除，子记录该字段设为默认值                |
+| `DO_NOTHING`  | 什么都不做（可能造成数据库完整性错误，不推荐）    |
 
 **`related_name='articles'` 的作用：**
+
 ```python
 # 从 Author 角度反向查询所有文章
 author = Author.objects.get(name='张三')
@@ -255,6 +260,7 @@ class User(models.Model):
 ```
 
 关键点：
+
 - `through_fields`：指定中间模型的哪两列是外键，顺序不能写反
 - `unique_together`：防止同一对关注关系重复
 - `symmetrical=False`：A 关注 B 不自动让 B 关注 A
@@ -272,11 +278,11 @@ class Comment(models.Model):
 
 ### 4.5 关系字段总结
 
-| 关系 | 数据库实现 | Django 字段 | 写在哪侧 |
-|------|-----------|------------|---------|
-| 1 : N | 外键 | `ForeignKey` | 多的一侧 |
-| 1 : 1 | 外键 + 唯一约束 | `OneToOneField` | 任意侧 |
-| N : M | 第三张关联表 | `ManyToManyField` | 任意侧 |
+| 关系  | 数据库实现      | Django 字段       | 写在哪侧 |
+| ----- | --------------- | ----------------- | -------- |
+| 1 : N | 外键            | `ForeignKey`      | 多的一侧 |
+| 1 : 1 | 外键 + 唯一约束 | `OneToOneField`   | 任意侧   |
+| N : M | 第三张关联表    | `ManyToManyField` | 任意侧   |
 
 ---
 
@@ -311,15 +317,15 @@ class Article(models.Model):
 
 **常用 Meta 选项：**
 
-| 选项 | 说明 |
-|------|------|
-| `db_table` | 自定义表名 |
-| `ordering` | 默认查询排序，**注意：每个查询都生效，影响性能** |
-| `verbose_name` | Admin 显示名 |
-| `indexes` | 数据库索引列表 |
-| `unique_together` | 联合唯一约束（已过时，用 `constraints` 代替） |
-| `constraints` | 高级约束（CheckConstraint 等） |
-| `abstract = True` | 抽象模型（不建表，供其他模型继承） |
+| 选项              | 说明                                             |
+| ----------------- | ------------------------------------------------ |
+| `db_table`        | 自定义表名                                       |
+| `ordering`        | 默认查询排序，**注意：每个查询都生效，影响性能** |
+| `verbose_name`    | Admin 显示名                                     |
+| `indexes`         | 数据库索引列表                                   |
+| `unique_together` | 联合唯一约束（已过时，用 `constraints` 代替）    |
+| `constraints`     | 高级约束（CheckConstraint 等）                   |
+| `abstract = True` | 抽象模型（不建表，供其他模型继承）               |
 
 ---
 
@@ -344,6 +350,7 @@ article.save()
 ```
 
 **save() vs create() 的区别：**
+
 - `save()`：通用方法，创建和更新都用它
 - `create()`：专门用于创建并保存，少一次 Python 对象构造开销
 
@@ -414,6 +421,7 @@ article.save(update_fields=['title'])
 ```
 
 **update vs save 的关键区别：**
+
 - `save()`：先 SELECT 再 UPDATE，触发 `full_clean()` 和信号
 - `update()`：直接 UPDATE，不走 save，不触发 signals
 - `update_fields`：只更新指定字段，避免并发覆盖问题，推荐使用
@@ -597,6 +605,7 @@ uv run python manage.py makemigrations
 ```
 
 输出：
+
 ```
 Migrations for 'polls':
   polls/migrations/0001_initial.py
@@ -631,16 +640,20 @@ Django 执行迁移，创建 `db.sqlite3` 文件（如果还没有）。
 ## 练习任务
 
 1. **实现 polls 投票模型**：在 `polls/models.py` 中实现：
+
    - `Question`：问题文本、发布时间
    - `Choice`：选项文本、票数、关联的 Question（一对多，on_delete=CASCADE）
    - 所有模型加 `__str__` 方法
    - 执行 `makemigrations` 和 `migrate`
 
 2. **设计博客数据模型（选做）**：新建 `blog` app：
+
    ```bash
    uv run python manage.py startapp blog
    ```
+
    在 `blog/models.py` 中实现：
+
    - `Category`：分类名、排序
    - `Tag`：标签名
    - `Post`：标题、正文、作者（ForeignKey User）、分类（ForeignKey，可为空）、标签（ManyToManyField）、浏览量、创建/更新时间、是否发布

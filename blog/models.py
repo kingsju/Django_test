@@ -1,6 +1,12 @@
+from django.contrib.auth.models import User
 from django.db import models
 from django.utils import timezone
 
+# 定义一个自定义的模型管理器，用于获取已发布的文章
+class PublishedManager(models.Manager):
+    def get_queryset(self):
+        # 重写 get_queryset 方法，返回状态为已发布的文章
+        return super().get_queryset().filter(status=Post.Status.PUBLISHED)
 
 # Create your models here.
 class Post(models.Model):
@@ -8,6 +14,12 @@ class Post(models.Model):
     class Status(models.TextChoices):
         DRAFT = "DF", "Draft"
         PUBLISHED = "PB", "Published"
+    # 文章作者，外键关联 Django 内置的 User 模型
+    author = models.ForeignKey(
+        User,  # 关联 Django 内置的 User 模型，表示文章作者
+        on_delete=models.CASCADE,  # 当用户被删除时，相关的文章也会
+        related_name="blog_posts",  # 反向查询时使用的名称，如 user.blog_posts.all()
+    )
 
     # 标题，最大250字符
     title = models.CharField(max_length=250)
@@ -29,6 +41,10 @@ class Post(models.Model):
         default=Status.DRAFT,
     )
 
+    objects = models.Manager()  # 默认的模型管理器
+    published = PublishedManager()  # 自定义的模型管理器，用于获取已发布的文章
+
+    # 定义默认的模型管理器
     class Meta:
         # 默认按照发布时间降序排序，最新文章排在前面
         ordering = ("-publish",)
